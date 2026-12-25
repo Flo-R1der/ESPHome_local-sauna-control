@@ -1,11 +1,13 @@
-# Documents
-*.docx
-*.xlsx
-*.pptx
+# Documents + Archives
+*.docx binary
+*.xlsx binary
+*.pptx binary
 *.pdf binary
-*.zip binary
+*.zip filter=lfs diff=lfs merge=lfs -text
+*.fzpz filter=lfs diff=lfs merge=lfs -text
 
 # Images
 *.jpg binary
 *.jpeg binary
 *.png binary
+*.avif binary
