@@ -22,6 +22,8 @@ _Work in Progress_
 ```mermaid
 ---
 id: a9baceb0-ef6e-49ae-aabe-d7f27e0a754d
+config:
+  theme: redux-color
 ---
 timeline
     title Sauna Control – Roadmap
