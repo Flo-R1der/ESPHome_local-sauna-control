@@ -15,6 +15,14 @@ light:
     restore_mode: RESTORE_DEFAULT_ON
     disabled_by_default: true
     default_transition_length: 0.5s
+    on_state:
+      - delay: 0.7s   # wait for transition to complete, before reading the value
+      - script.execute:
+          id: set_display_backlight
+          percent: !lambda |-
+            int x = id(display_backlight).current_values.get_brightness() * 100.0;
+            return x;
+          source: light
 
 psram:
   speed: 200MHz

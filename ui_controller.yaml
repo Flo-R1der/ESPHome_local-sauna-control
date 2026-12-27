@@ -208,3 +208,49 @@ script:
             lambda: return view == "settings";
           then:
             - lvgl.page.show: settings
+
+  - id: set_display_backlight
+    mode: single
+    parameters:
+      percent: int
+      source: string
+    then:
+      - if:
+          condition:
+            lambda: return source == "slider";
+          then:
+            - light.turn_on:
+                id: display_backlight
+                brightness: !lambda return percent/100.0;
+      - if:
+          condition:
+            lambda: return source == "light";
+          then:
+            - number.set:
+                id: display_brightness
+                value: !lambda return percent;
+      - lvgl.label.update:
+          id: display_brightness_state
+          text:
+              format: "Display Brightness: %i%%"
+              args: [ 'percent' ]
+      - delay: 150ms   # blocks re-execution as result of changed entities
+
+
+
+number:
+  - id: display_brightness
+    platform: lvgl
+    widget: display_brightness_ui
+    name: Display Brightness
+    icon: mdi:label-percent-outline
+    trigger: on_value
+    restore_value: true
+    disabled_by_default: false
+    unit_of_measurement: "%"
+    on_value:
+      - script.execute:
+          id: set_display_backlight
+          percent: !lambda return x;
+          source: slider
+
