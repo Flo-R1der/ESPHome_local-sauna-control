@@ -1,0 +1,57 @@
+substitutions:
+  device_name: "sauna-controller"
+  friendly_name: "Sauna Controller"
+  local_domain: ".fritz.box"
+
+
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+
+esp32:
+  variant: esp32p4
+  engineering_sample: true
+  flash_size: 16MB
+
+  framework:
+    type: esp-idf
+
+esp32_hosted:
+  variant: ESP32C6
+  reset_pin: 54
+  cmd_pin: 19
+  clk_pin: 18
+  d0_pin: 14
+  d1_pin: 15
+  d2_pin: 16
+  d3_pin: 17
+
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Berlin
+
+interval:
+  - interval: 1s
+    then:
+      - lvgl.label.update:
+          id: my_clock
+          text:
+            time_format: "%H:%M"
+            time: sntp_time
+
+
+packages:
+  ui_designer: !include ui_lvgl-designer.yaml   # the yaml from https://lvgl.espboards.dev/
+  ui_controller: !include ui_controller.yaml   # controls the shown widgets, label texts, etc.
+  display: !include display_JC1060P470C_I_W_Y.yaml   # specific options depending on the display hardware
+  config_entities: !include config_entities.yaml   # enables/disables certain features + influences behavior
+  network: !include network.yaml   # wifi + ap definition, onboarding scripts, sensors + ui updates
+

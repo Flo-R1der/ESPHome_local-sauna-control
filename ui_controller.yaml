@@ -1,0 +1,65 @@
+
+globals:
+  - id: onboarding_completed
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
+
+script:
+  - id: update_feature_visibility
+    then:
+      # - delay: 100ms
+      - if:
+          condition:   # door sensor
+            lambda: return lv_obj_get_state(id(door_sensor_enabled_ui)) & LV_STATE_CHECKED;
+          then:
+            - lvgl.widget.show: door_icon_holder
+            - lvgl.widget.show: door_behavior_holder
+          else:
+            - lvgl.widget.hide: door_icon_holder
+            - lvgl.widget.hide: door_behavior_holder
+
+      - if:
+          condition:   # steamer
+            lambda: return lv_obj_get_state(id(steamer_enabled_ui)) & LV_STATE_CHECKED;
+          then:
+            - lvgl.widget.show: steamer_icon_holder
+          else:
+            - lvgl.widget.hide: steamer_icon_holder
+
+      - if:
+          condition:   # primary lights
+            lambda: return lv_obj_get_state(id(lights_enabled_ui)) & LV_STATE_CHECKED;
+          then:
+            - lvgl.widget.show: light_icon_holder
+            - lvgl.widget.show: lights_behavior_holder
+          else:
+            - lvgl.widget.hide: light_icon_holder
+            - lvgl.widget.hide: lights_behavior_holder
+
+      - if:
+          condition:   # LED strip
+            lambda: return lv_obj_get_state(id(led_enabled_ui)) & LV_STATE_CHECKED;
+          then:
+            - lvgl.widget.show: led_icon_holder
+          else:
+            - lvgl.widget.hide: led_icon_holder
+
+      - if:
+          condition:   # fan
+            lambda: return lv_obj_get_state(id(fan_enabled_ui)) & LV_STATE_CHECKED;
+          then:
+            - lvgl.widget.show: fan_icon_holder
+            - lvgl.widget.show: fan_behavior_holder
+          else:
+            - lvgl.widget.hide: fan_icon_holder
+            - lvgl.widget.hide: fan_behavior_holder
+
+  - id: finish_onboarding
+    then:
+    - globals.set:
+        id: onboarding_completed
+        value: "true"
+    - lvgl.page.show: dashboard
+

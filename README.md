@@ -39,3 +39,11 @@ timeline
         Advanced Features : Captive portal UX refinements :  Door sensor (30s) turn off : LED strip RGB selection : Automatic Fan (temperature/humidity)
         Long-Term Goals : Wired Ethernet support : TimeZone selection : RTC integration (RX8025T) : EN/DE switching in the UI
 ```
+
+### Status
+- POC - done ✔
+- MVP - open
+- Core - open
+- Advanced - open
+- Long-Term - open
+

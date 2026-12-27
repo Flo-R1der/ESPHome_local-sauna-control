@@ -1,0 +1,103 @@
+
+
+switch:
+  - platform: lvgl
+    widget: door_sensor_enabled_ui
+    id: door_sensor_enabled
+    name: "Enable Door Sensor"
+    icon: mdi:door
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_ON
+    on_state:
+      - script.execute: update_feature_visibility
+
+  - platform: lvgl
+    widget: steamer_enabled_ui
+    id: steamer_enabled
+    name: "Enable Steamer"
+    icon: mdi:kettle-steam
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - script.execute: update_feature_visibility
+
+  - platform: lvgl
+    widget: lights_enabled_ui
+    id: lights_enabled
+    name: "Enable Primary Lights"
+    icon: mdi:lightbulb
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_ON
+    on_state:
+      - script.execute: update_feature_visibility
+
+  - platform: lvgl
+    widget: led_enabled_ui
+    id: led_enabled
+    name: "Enable LED Strip"
+    icon: mdi:led-strip-variant
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_state:
+      - script.execute: update_feature_visibility
+
+  - platform: lvgl
+    widget: fan_enabled_ui
+    id: fan_enabled
+    name: "Enable Fan"
+    icon: mdi:fan
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_ON
+    on_state:
+      - script.execute: update_feature_visibility
+
+
+select:
+  - platform: lvgl
+    widget: temp_sensor_quantity_ui
+    id: temp_sensor_quantity
+    name: "Temperature Sensor Quantity"
+    icon: mdi:numeric
+    entity_category: config
+    restore_value: true
+    #on_value:
+
+  - platform: lvgl
+    widget: door_behavior_ui
+    id: door_behavior
+    name: "Door Sensor config"
+    icon: mdi:door-closed
+    entity_category: config
+    restore_value: true
+    #on_value:
+
+  - platform: lvgl
+    widget: lights_behavior_ui
+    id: lights_behavior
+    name: "Lights Behavior"
+    icon: mdi:lightbulb-question
+    entity_category: config
+    restore_value: true
+    on_value:
+      - script.execute: update_feature_visibility
+
+  - platform: lvgl
+    widget: fan_behavior_ui
+    id: fan_behavior
+    name: "Fan Behavior"
+    icon: mdi:fan-auto
+    entity_category: config
+    restore_value: true
+    on_value:
+      - script.execute: update_feature_visibility
+
+  - platform: lvgl
+    widget: oven_behavior_ui
+    id: oven_behavior
+    name: "Oven Behavior"
+    icon: mdi:radiator
+    entity_category: config
+    restore_value: true
+    on_value:
+      - script.execute: update_feature_visibility
+

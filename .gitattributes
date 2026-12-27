@@ -1,3 +1,5 @@
+*.yaml text eol=lf
+
 # Documents + Archives
 *.docx binary
 *.xlsx binary
