@@ -70,11 +70,102 @@ lvgl:
                 scrollbar_mode: "OFF"
                 widgets:
                   - obj:
+                      id: accesspoint_enabled
+                      x: 0
+                      y: 0
+                      width: 490
+                      height: 500
+                      hidden: true
+                      pad_all: 0
+                      widgets:
+                        - qrcode:
+                            id: wifi_qrcode
+                            x: 97
+                            y: 75
+                            width: 292
+                            height: 300
+                            text: "access point + password"
+                            size: 250
+                        - label:
+                            id: label_scantostart
+                            x: 8
+                            y: 30
+                            width: 470
+                            height: 30
+                            text: "Scan to start WiFi-Setup"
+                            text_align: CENTER
+                            text_font: montserrat_24
+                        - label:
+                            id: label_openip
+                            x: 8
+                            y: 390
+                            width: 470
+                            height: 95
+                            text: "when connected open http://192.168.4.1/ \nin your mobile browser and follow the\ninstructions to connect to your WiFi."
+                            text_align: CENTER
+                            text_font: montserrat_18
+                  - obj:
+                      id: accesspoint_disabled
+                      x: 0
+                      y: 0
+                      width: 490
+                      height: 500
+                      hidden: true
+                      pad_all: 0
+                      scrollbar_mode: "OFF"
+                      layout:
+                        type: FLEX
+                        flex_flow: COLUMN
+                        flex_align_main: CENTER
+                        flex_align_cross: CENTER
+                        flex_align_track: CENTER
+                        pad_row: 20
+                      widgets:
+                        - label:
+                            id: lv_label_77
+                            x: 0
+                            y: 0
+                            width: 450
+                            height: 30
+                            text: "Access Point disabled"
+                            text_align: CENTER
+                            text_font: montserrat_24
+                        - label:
+                            id: lv_label_78
+                            x: 0
+                            y: 0
+                            width: 450
+                            height: 70
+                            text: "Wait for the device to connect to your WiFi\nor restart the device to re-enable the\nAccess Point and restart WiFi onboarding."
+                            text_align: CENTER
+                            text_font: montserrat_18
+                        - button:
+                            id: lv_button_79
+                            x: 0
+                            y: 0
+                            width: 350
+                            height: 40
+                            hidden: true
+                            bg_color: 0xFFFFFF
+                            border_width: 3
+                            border_color: 0xB22222
+                            radius: 99
+                            text_color: 0x360A0A
+                            text_font: montserrat_18b
+                            widgets:
+                              - label:
+                                  align: CENTER
+                                  text: "delete saved WiFi credentials"
+                                  text_color: 0x360A0A
+                            on_click:
+                              - script.execute: delete_wifi_credentials
+                  - obj:
                       id: wifi_settings
                       x: 0
                       y: 0
                       width: 490
                       height: 500
+                      hidden: true
                       pad_all: 10
                       scrollbar_mode: "OFF"
                       layout:
@@ -87,7 +178,7 @@ lvgl:
                             y: 0
                             width: 460
                             height: 25
-                            text: "Connected WiFi"
+                            text: "WiFi connected"
                             text_color: 0x000000
                             text_align: CENTER
                             text_font: montserrat_24

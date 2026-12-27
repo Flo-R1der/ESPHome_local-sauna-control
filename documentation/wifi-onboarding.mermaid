@@ -1,0 +1,31 @@
+flowchart TD
+    A((Start)) 
+    B{"onboarding completed?"}
+    D(show Settings)
+    U(Show WiFi stats)
+    V("other Settings \n (on-screen)")
+    Y(set global variable: 'onboarding_completed')
+    Z([show Dashboard])
+
+    
+    A --> B
+    B --> |true| Z
+    B --> |false| D
+    D --> |"WiFi AP start \n (no valid credentials)"| AA
+    D --> |"WiFi connected \n (valid credentials)"| U
+    AB --> |"WiFi connected \n (valid credentials)"| U
+    U --> V
+    AC --> V
+    V --> |Button: Finish Settings| Y
+    Y --> Z
+
+    subgraph wifi_onboarding_script
+        direction LR
+        AA(show QR-code \n for WiFi AP)
+        AB(enter valid \n WiFi credentials)
+        AC([disable \n Access Point])
+
+        AA --> |captive_portal| AB
+        AA --> |3min. timeout| AC
+    end
+

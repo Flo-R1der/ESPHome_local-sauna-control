@@ -9,6 +9,17 @@ esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
 
+  on_boot:   # https://esphome.io/components/esphome/#on_boot
+    - priority: 200   # "Network connections like MQTT/native API are set up at this priority."
+      then:
+        - if:
+            condition: 
+              - lambda: "return id(onboarding_completed);"
+            then:
+              - lvgl.page.show: dashboard
+            else:
+              - lvgl.page.show: settings
+              - script.execute: wifi_onboarding_script
 
 esp32:
   variant: esp32p4

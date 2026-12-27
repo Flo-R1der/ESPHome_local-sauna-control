@@ -8,11 +8,17 @@ ota:
     password: !secret ota_password
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
+#   ssid: !secret wifi_ssid
+#   password: !secret wifi_password
   ap:
-    ssid: "${device_name} Hotspot"
-    password: !secret hotspot_password
+    ssid: "Sauna-Controller Hotspot"
+    password: wifi_onboarding_portal
+
+  on_ap_start:
+    - script.execute: wifi_onboarding_script
+  on_ap_stop:
+    - lvgl.widget.hide: accesspoint_enabled
+    - lvgl.widget.show: accesspoint_disabled
 
   on_connect:
     - script.execute: wifi_connected_script
@@ -74,8 +80,25 @@ text_sensor:
 
 
 script:
+  - id: wifi_onboarding_script
+    then:
+    - lvgl.widget.hide: wifi_settings
+    - lvgl.widget.show: accesspoint_enabled
+    - lvgl.qrcode.update:
+        id: wifi_qrcode
+        text: >-
+          WIFI:T:WPA;S:Sauna-Controller Hotspot;P:wifi_onboarding_portal;;
+    - wait_until:
+        condition: wifi.connected
+        timeout: 3min
+    - if:
+        condition: wifi.ap_active
+        then:
+            - wifi.disable:
+
   - id: wifi_connected_script
     then:
+    - lvgl.widget.hide: accesspoint_enabled
     - lvgl.widget.show: wifi_settings
     - lvgl.label.update:
         id: wifi_ssid
@@ -102,3 +125,9 @@ script:
         value: !lambda "return id(wifi_signal_p).state;"
     - lvgl.widget.redraw:
 
+  - id: delete_wifi_credentials
+    then:
+    # - wifi.disable:
+    - wifi.configure:
+        ssid: " "
+        password: ""
