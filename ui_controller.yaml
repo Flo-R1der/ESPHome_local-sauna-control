@@ -25,8 +25,10 @@ script:
             lambda: return lv_obj_get_state(id(steamer_enabled_ui)) & LV_STATE_CHECKED;
           then:
             - lvgl.widget.show: steamer_icon_holder
+            - lvgl.widget.show: steamer_holder
           else:
             - lvgl.widget.hide: steamer_icon_holder
+            - lvgl.widget.hide: steamer_holder
 
       - if:
           condition:   # primary lights
@@ -34,17 +36,33 @@ script:
           then:
             - lvgl.widget.show: light_icon_holder
             - lvgl.widget.show: lights_behavior_holder
+            - if:
+                condition:
+                  lambda: return lv_dropdown_get_selected(id(lights_behavior_ui)->obj) == 0;
+                then:  # "On/Off"
+                  - lvgl.widget.show: lights_holder
+                  - lvgl.widget.hide: lights_holder2
+            - if:
+                condition:
+                  lambda: return lv_dropdown_get_selected(id(lights_behavior_ui)->obj) == 1;
+                then:  # "Percentage"
+                  - lvgl.widget.hide: lights_holder
+                  - lvgl.widget.show: lights_holder2
           else:
             - lvgl.widget.hide: light_icon_holder
             - lvgl.widget.hide: lights_behavior_holder
+            - lvgl.widget.hide: lights_holder
+            - lvgl.widget.hide: lights_holder2
 
       - if:
           condition:   # LED strip
             lambda: return lv_obj_get_state(id(led_enabled_ui)) & LV_STATE_CHECKED;
           then:
             - lvgl.widget.show: led_icon_holder
+            - lvgl.widget.show: led_holder
           else:
             - lvgl.widget.hide: led_icon_holder
+            - lvgl.widget.hide: led_holder
 
       - if:
           condition:   # fan
@@ -52,14 +70,141 @@ script:
           then:
             - lvgl.widget.show: fan_icon_holder
             - lvgl.widget.show: fan_behavior_holder
+            - if:
+                condition:
+                  lambda: return lv_dropdown_get_selected(id(fan_behavior_ui)->obj) == 0;
+                then:  # "Automatic"
+                  - lvgl.widget.hide: fan_holder1
+                  - lvgl.widget.hide: fan_holder2
+                  - lvgl.widget.hide: fan_holder3
+            - if:
+                condition:
+                  lambda: return lv_dropdown_get_selected(id(fan_behavior_ui)->obj) == 1;
+                then:  # "Percentage"
+                  - lvgl.widget.show: fan_holder1
+                  - lvgl.widget.hide: fan_holder2
+                  - lvgl.widget.hide: fan_holder3
+            - if:
+                condition:
+                  lambda: return lv_dropdown_get_selected(id(fan_behavior_ui)->obj) == 2;
+                then:  # "Countdown"
+                  - lvgl.widget.hide: fan_holder1
+                  - lvgl.widget.show: fan_holder2
+                  - lvgl.widget.hide: fan_holder3
+            - if:
+                condition:
+                  lambda: return lv_dropdown_get_selected(id(fan_behavior_ui)->obj) == 3;
+                then:  # "On/Off"
+                  - lvgl.widget.hide: fan_holder1
+                  - lvgl.widget.hide: fan_holder2
+                  - lvgl.widget.show: fan_holder3
           else:
             - lvgl.widget.hide: fan_icon_holder
             - lvgl.widget.hide: fan_behavior_holder
+            - lvgl.widget.hide: fan_holder1
+            - lvgl.widget.hide: fan_holder2
+            - lvgl.widget.hide: fan_holder3
 
   - id: finish_onboarding
     then:
     - globals.set:
         id: onboarding_completed
         value: "true"
+    - script.execute:
+        id: goto_view
+        view: controls
     - lvgl.page.show: dashboard
 
+  - id: init_dashboard
+    then:
+    - lvgl.page.show: dashboard
+    - lvgl.widget.show: controls_holder
+    - lvgl.widget.hide: timer_holder
+    - lvgl.widget.hide: preferences_holder
+    #- logger.log: "ToDo: init Messages"
+
+  - id: goto_view
+    parameters:
+      view: string
+    then:
+      - if:
+          condition:
+            lambda: return view == "controls";
+          then:
+            - lvgl.label.update:
+                id: goto_controls_ui
+                opa: 100%
+                translate_y: -10
+            - lvgl.label.update:
+                id: goto_timer_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.label.update:
+                id: goto_preferences_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.widget.show: controls_holder
+            - lvgl.widget.hide: timer_holder
+            - lvgl.widget.hide: preferences_holder
+      - if:
+          condition:
+            lambda: return view == "timer";
+          then:
+            - lvgl.label.update:
+                id: goto_controls_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.label.update:
+                id: goto_timer_ui
+                opa: 100%
+                translate_y: -10
+            - lvgl.label.update:
+                id: goto_preferences_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.widget.hide: controls_holder
+            - lvgl.widget.show: timer_holder
+            - lvgl.widget.hide: preferences_holder
+      - if:
+          condition:
+            lambda: return view == "preferences";
+          then:
+            - lvgl.label.update:
+                id: goto_controls_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.label.update:
+                id: goto_timer_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.label.update:
+                id: goto_preferences_ui
+                opa: 100%
+                translate_y: -10
+            - lvgl.widget.hide: controls_holder
+            - lvgl.widget.hide: timer_holder
+            - lvgl.widget.show: preferences_holder
+      - if:
+          condition:
+            lambda: return view == "messages";
+          then:
+            - lvgl.label.update:
+                id: goto_controls_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.label.update:
+                id: goto_timer_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.label.update:
+                id: goto_preferences_ui
+                opa: 60%
+                translate_y: 0
+            - lvgl.widget.hide: controls_holder
+            - lvgl.widget.hide: timer_holder
+            - lvgl.widget.hide: preferences_holder
+      - if:
+          condition:
+            lambda: return view == "settings";
+          then:
+            - lvgl.page.show: settings

@@ -16,7 +16,7 @@ esphome:
             condition: 
               - lambda: "return id(onboarding_completed);"
             then:
-              - lvgl.page.show: dashboard
+              - script.execute: init_dashboard
             else:
               - lvgl.page.show: settings
               - script.execute: wifi_onboarding_script

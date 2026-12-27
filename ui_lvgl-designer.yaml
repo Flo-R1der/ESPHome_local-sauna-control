@@ -18,6 +18,48 @@ font:
     bpp: 4
     glyphsets: [GF_Latin_Core]
   - file:
+      type: gfonts
+      family: Montserrat
+      weight: 700
+    id: montserrat_30b
+    size: 30
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
+    id: roboto_20
+    size: 20
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 700
+    id: roboto_24b
+    size: 24
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file: "gfonts://Roboto"
+    id: roboto_32
+    size: 32
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 700
+    id: roboto_50b
+    size: 50
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file:
+      type: gfonts
+      family: Roboto
+      weight: 700
+    id: roboto_66b
+    size: 66
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+  - file:
       url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
       type: web
     id: mdi_icons_40
@@ -50,6 +92,17 @@ font:
     glyphs: [
       "\U000F0D1E",  # Map Clock
       "\U000F03D8",  # Palette
+    ]
+  - file:
+      url: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+      type: web
+    id: mdi_icons_60
+    size: 60
+    glyphs: [
+      "\U000F1542",  # Tune Variant
+      "\U000F1925",  # Timer Cog
+      "\U000F1B91",  # Wrench Cog
+      "\U000F0494",  # Cog Box
     ]
 
 lvgl:
@@ -825,7 +878,7 @@ lvgl:
                             text_align: CENTER
                             text_font: montserrat_24
                         - obj:
-                            id: temp_sensor_quantity_holder
+                            id: sensor_quantity_holder
                             x: 0
                             y: 0
                             width: 470
@@ -843,7 +896,7 @@ lvgl:
                                   text_align: CENTER
                                   text_color: 0x000000
                               - dropdown:
-                                  id: temp_sensor_quantity_ui
+                                  id: sensor_quantity_ui
                                   x: 55
                                   y: 5
                                   width: 415
@@ -1268,6 +1321,1006 @@ lvgl:
                   text_font: montserrat_40
                   text_align: CENTER
                   text_color: 0xF5F5F5
+
+        - obj:
+            id: oven_holder
+            x: 0
+            y: 60
+            width: 512
+            height: 540
+            bg_color: 0x000000
+            border_width: 0
+            border_opa: 100%
+            radius: 0
+            pad_all: 0
+            scrollbar_mode: "OFF"
+            widgets:
+              - arc:
+                  id: oven_control_ui
+                  x: 0
+                  y: 30
+                  width: 440
+                  height: 440
+                  align: TOP_MID
+                  value: 74
+                  min_value: 20
+                  max_value: 120
+                  adjustable: true
+                  start_angle: 135
+                  end_angle: 45
+                  arc_color: 0xB22222
+                  arc_width: 20
+                  arc_opa: 30%
+                  indicator:
+                    arc_color: 0xB22222
+                    arc_width: 20
+                  knob:
+                    bg_color: 0xB22222
+                    pad_all: 10
+              - led:
+                  id: oven_state_led_ui
+                  x: 0
+                  y: 90
+                  width: 30
+                  height: 30
+                  align: TOP_MID
+                  color: 0xB22222
+                  brightness: 30%
+                  border_width: 0
+                  shadow_width: 20
+                  shadow_color: 0xFFFFFF
+                  shadow_opa: 100%
+                  shadow_spread: 10
+              - label:
+                  id: sauna_temperature_ui
+                  x: 0
+                  y: 140
+                  width: 220
+                  height: 70
+                  align: TOP_MID
+                  text: "?°C"
+                  text_color: 0xB22222
+                  text_align: CENTER
+                  text_font: roboto_66b
+              - label:
+                  id: target_temp_text_ui
+                  x: 0
+                  y: 210
+                  width: 285
+                  height: 40
+                  align: TOP_MID
+                  text: "target temp: ?°C"
+                  text_color: 0xB22222
+                  text_align: CENTER
+                  text_font: roboto_32
+              - label:
+                  id: sauna_humidity_ui
+                  x: 0
+                  y: 250
+                  width: 220
+                  height: 70
+                  align: TOP_MID
+                  text: "?%rH"
+                  text_color: 0xB22222
+                  text_align: CENTER
+                  text_font: roboto_50b
+              - button:
+                  id: start_stop_button_ui
+                  x: 0
+                  y: 350
+                  width: 140
+                  height: 50
+                  align: TOP_MID
+                  bg_color: 0xB22222
+                  radius: 9999
+                  shadow_width: 0
+                  shadow_color: 0x000FFF
+                  shadow_opa: 0%
+                  shadow_offset_y: 2
+                  text_font: montserrat_30b
+                  widgets:
+                    - label:
+                        align: CENTER
+                        text: "START"
+              - label:
+                  id: oven_countdown_ui
+                  x: 0
+                  y: 410
+                  width: 285
+                  height: 25
+                  align: TOP_MID
+                  hidden: true
+                  text: "remaining: 1:30:00"
+                  text_color: 0xB22222
+                  text_align: CENTER
+                  text_font: roboto_20
+              - obj:
+                  id: controls_holder_1
+                  x: 0
+                  y: 0
+                  width: 480
+                  height: 80
+                  align: BOTTOM_MID
+                  bg_color: 0xFFFFFF
+                  bg_opa: 0%
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  pad_all: 5
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: CENTER
+                    flex_align_track: END
+                    pad_column: 35
+                  widgets:
+                    - label:
+                        id: goto_controls_ui
+                        x: 0
+                        y: 0
+                        text: "\U000F1542"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xB22222
+                        translate_y: -10
+                        on_click:
+                          - script.execute:
+                              id: goto_view
+                              view: controls
+                    - label:
+                        id: goto_timer_ui
+                        x: 0
+                        y: 0
+                        text: "\U000F1925"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xB22222
+                        opa: 60%
+                        on_click:
+                          - script.execute:
+                              id: goto_view
+                              view: timer
+                    - label:
+                        id: goto_preferences_ui
+                        x: 0
+                        y: 0
+                        text: "\U000F1B91"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xB22222
+                        opa: 60%
+                        on_click:
+                          - script.execute:
+                              id: goto_view
+                              view: preferences
+                    - label:
+                        id: goto_view_ui
+                        x: 0
+                        y: 0
+                        text: "\U000F0494"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xB22222
+                        opa: 60%
+                        on_click:
+                          - script.execute:
+                              id: goto_view
+                              view: settings
+
+        - obj:
+            id: controls_holder
+            x: 512
+            y: 60
+            width: 512
+            height: 540
+            bg_color: 0x000000
+            border_width: 5
+            border_color: 0x000000
+            radius: 0
+            pad_all: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: SPACE_EVENLY
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+            widgets:
+              - obj:
+                  id: steamer_holder
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: steamer_state_text_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "Steamer:   ?%/?%"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: steamer_percentage_ui
+                        x: 0
+                        y: 40
+                        width: 450
+                        height: 30
+                        value: 40
+                        min_value: 0
+                        max_value: 100
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_opa: 0%
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+              - obj:
+                  id: lights_holder
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 60
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: lights_state_text1_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "Lights:"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - switch:
+                        id: lights_switch_ui
+                        x: 390
+                        y: 0
+                        width: 60
+                        height: 30
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        indicator:
+                          checked:
+                            bg_color: 0xB22222
+              - obj:
+                  id: lights_holder2
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: lights_state_text2_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "Lights:  ?%"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: lights_percentage_ui
+                        x: 0
+                        y: 40
+                        width: 450
+                        height: 30
+                        value: 70
+                        min_value: 0
+                        max_value: 100
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_opa: 0%
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+              - obj:
+                  id: led_holder
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: led_state_text_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "LEDs:  ?%"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: led_percentage_ui
+                        x: 0
+                        y: 40
+                        width: 450
+                        height: 30
+                        value: 70
+                        min_value: 0
+                        max_value: 100
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_opa: 0%
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+              - obj:
+                  id: fan_holder1
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: fan_state_text1_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "Fan:   ?%"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: fan_speed_ui
+                        x: 0
+                        y: 40
+                        width: 450
+                        height: 30
+                        value: 36
+                        min_value: 0
+                        max_value: 100
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_opa: 0%
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+              - obj:
+                  id: fan_holder2
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: fan_state_text2_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "Fan:   --:-- min."
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: fan_countdown_ui
+                        x: 5
+                        y: 40
+                        width: 450
+                        height: 30
+                        value: 36
+                        min_value: 0
+                        max_value: 100
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_opa: 0%
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+              - obj:
+                  id: fan_holder3
+                  x: 0
+                  y: 0
+                  width: 500
+                  height: 60
+                  bg_color: 0x000000
+                  border_width: 5
+                  border_color: 0x000000
+                  radius: 0
+                  pad_all: 5
+                  widgets:
+                    - label:
+                        id: fan_state_text3_ui
+                        x: 5
+                        y: 0
+                        height: 30
+                        text: "Fan:"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - switch:
+                        id: fan_switch_ui
+                        x: 390
+                        y: 0
+                        width: 60
+                        height: 30
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        indicator:
+                          checked:
+                            bg_color: 0xB22222
+
+        - obj:
+            id: timer_holder
+            x: 512
+            y: 60
+            width: 512
+            height: 540
+            hidden: true
+            bg_color: 0x000000
+            border_width: 0
+            border_color: 0xE0E0E0
+            radius: 0
+            pad_all: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: SPACE_EVENLY
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+            widgets:
+              - obj:
+                  id: oven_countdown_holder
+                  x: 0
+                  y: 0
+                  width: 460
+                  height: 150
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        id: oven_countdown_label
+                        x: 0
+                        y: 43
+                        width: 200
+                        height: 30
+                        text: "Oven Countdown:"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - checkbox:
+                        id: oven_countdown_enabled
+                        x: 205
+                        y: 39
+                        text: " "
+                        state:
+                          checked: true
+                        pad_column: 0
+                        indicator:
+                            bg_color: 0x360A0A
+                            border_color: 0xB22222
+                            border_width: 2
+                            checked:
+                              bg_color: 0x360A0A
+                              border_color: 0xB22222
+                        text_color: 0xFFFFFF
+                        text_font: montserrat_30
+                    - obj:
+                        id: oven_countdown_selection_holder
+                        x: 255
+                        y: 3
+                        width: 175
+                        height: 113
+                        bg_color: 0x000000
+                        border_width: 0
+                        border_color: 0xE0E0E0
+                        radius: 0
+                        text_font: montserrat_16
+                        pad_all: 0
+                        widgets:
+                          - spinbox:
+                              id: oven_countdown_hours
+                              x: 0
+                              y: 35
+                              width: 40
+                              height: 40
+                              value: 1
+                              range_from: 0
+                              range_to: 4
+                              digits: 1
+                              bg_color: 0x360A0A
+                              border_width: 0
+                              border_color: 0xE0E0E0
+                              border_opa: 100%
+                              text_color: 0xF5F5F5
+                              text_font: montserrat_20
+                          - spinbox:
+                              id: oven_countdown_minutes
+                              x: 55
+                              y: 35
+                              width: 50
+                              height: 40
+                              value: 30
+                              range_from: 0
+                              range_to: 60
+                              digits: 2
+                              bg_color: 0x360A0A
+                              border_width: 0
+                              border_color: 0xE0E0E0
+                              text_color: 0xF5F5F5
+                              text_font: montserrat_20
+                          - button:
+                              id: oven_countdown_hours_plus
+                              x: 0
+                              y: 0
+                              width: 40
+                              height: 30
+                              bg_color: 0xB22222
+                              radius: 153
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "+"
+                          - button:
+                              id: oven_countdown_minutes_plus
+                              x: 55
+                              y: 0
+                              width: 50
+                              height: 30
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "+"
+                          - button:
+                              id: oven_countdown_hours_minus
+                              x: 0
+                              y: 80
+                              width: 40
+                              height: 33
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "-"
+                          - button:
+                              id: oven_countdown_minutes_minus
+                              x: 55
+                              y: 80
+                              width: 50
+                              height: 33
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "-"
+                          - label:
+                              id: oven_countdown_selection_label
+                              x: 45
+                              y: 43
+                              height: 25
+                              text: ":            hours\n"
+                              text_color: 0xF5F5F5
+                              text_align: LEFT
+                              text_font: montserrat_20
+                              border_width: 0
+                              border_color: 0x334155
+                    - label:
+                        id: oven_countdown_note
+                        x: 0
+                        y: 120
+                        text: "Oven heating time. Maximum Limit is 6 hours."
+                        text_color: 0x696969
+                        text_align: AUTO
+                        text_font: montserrat_16
+                        pad_all: 5
+              - obj:
+                  id: scheduled_start_holder
+                  x: -73
+                  y: 2
+                  width: 460
+                  height: 170
+                  hidden: true
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        id: scheduled_start_label
+                        x: 0
+                        y: 43
+                        width: 200
+                        height: 30
+                        text: "Scheduled Start:\n"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - checkbox:
+                        id: scheduled_start_enabled
+                        x: 205
+                        y: 39
+                        text: " "
+                        pad_column: 10
+                        indicator:
+                            bg_color: 0x360A0A
+                            border_color: 0xB22222
+                            border_width: 2
+                            checked:
+                              bg_color: 0x360A0A
+                              border_color: 0xB22222
+                        text_color: 0xFFFFFF
+                        text_font: montserrat_30
+                    - obj:
+                        id: scheduled_start_selection_holder
+                        x: 255
+                        y: 3
+                        width: 200
+                        height: 110
+                        bg_color: 0x000000
+                        border_width: 0
+                        border_color: 0xE0E0E0
+                        radius: 0
+                        text_font: montserrat_16
+                        pad_all: 0
+                        widgets:
+                          - spinbox:
+                              id: scheduled_start_hour
+                              x: 0
+                              y: 35
+                              width: 50
+                              height: 40
+                              value: 18
+                              range_from: 0
+                              range_to: 23
+                              digits: 1
+                              bg_color: 0x360A0A
+                              border_width: 0
+                              border_color: 0xE0E0E0
+                              border_opa: 100%
+                              text_color: 0xF5F5F5
+                              text_font: montserrat_20
+                          - spinbox:
+                              id: scheduled_start_minute
+                              x: 65
+                              y: 35
+                              width: 50
+                              height: 40
+                              value: 30
+                              range_from: 0
+                              range_to: 60
+                              digits: 2
+                              bg_color: 0x360A0A
+                              border_width: 0
+                              border_color: 0xE0E0E0
+                              text_color: 0xF5F5F5
+                              text_font: montserrat_20
+                          - button:
+                              id: scheduled_start_hour_plus
+                              x: 0
+                              y: 0
+                              width: 50
+                              height: 30
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "+"
+                          - button:
+                              id: scheduled_start_minute_plus
+                              x: 65
+                              y: 0
+                              width: 50
+                              height: 30
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "+"
+                          - button:
+                              id: scheduled_start_hour_minus
+                              x: 0
+                              y: 80
+                              width: 50
+                              height: 30
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "-"
+                          - button:
+                              id: scheduled_start_minute_minus
+                              x: 65
+                              y: 80
+                              width: 50
+                              height: 30
+                              bg_color: 0xB22222
+                              radius: 15
+                              shadow_width: 0
+                              shadow_color: 0x9E9E9E
+                              shadow_opa: 50%
+                              shadow_offset_y: 2
+                              text_font: montserrat_20
+                              widgets:
+                                - label:
+                                    align: CENTER
+                                    text: "-"
+                          - label:
+                              id: scheduled_start_additional_text
+                              x: 55
+                              y: 43
+                              height: 25
+                              text: ":            o'clock"
+                              text_color: 0xF5F5F5
+                              text_align: LEFT
+                              text_font: montserrat_20
+                              border_width: 0
+                              border_color: 0x334155
+                    - label:
+                        id: widget_1798148612207_7pl1s0h8c
+                        x: 0
+                        y: 120
+                        text: "Automated start. Use carefully and never unattended.\nWill be disabled once started automatically."
+                        text_color: 0x696969
+                        text_align: AUTO
+                        text_font: montserrat_16
+                        pad_all: 5
+
+        - obj:
+            id: preferences_holder
+            x: 512
+            y: 60
+            width: 512
+            height: 540
+            hidden: true
+            bg_color: 0x000000
+            border_width: 0
+            radius: 0
+            pad_all: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_row: 15
+            widgets:
+              - obj:
+                  id: display_brightness_holder
+                  x: 8
+                  y: 8
+                  width: 460
+                  height: 70
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        id: display_brightness_state
+                        x: 0
+                        y: 0
+                        height: 30
+                        text: "Display Brightness: ?%"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: display_brightness_ui
+                        x: 5
+                        y: 40
+                        width: 450
+                        height: 20
+                        value: 80
+                        min_value: 1
+                        max_value: 100
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          pad_all: 5
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+              - line:
+                  id: lv_line_83
+                  x: 0
+                  y: 0
+                  width: 465
+                  height: 20
+                  points:
+                    - 0, 10
+                    - 465, 10
+                  line_color: 0x696969
+              - obj:
+                  id: termperature_tolerance_holder
+                  x: 0
+                  y: 0
+                  width: 460
+                  height: 95
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        id: termperature_tolerance_state
+                        x: 0
+                        y: 0
+                        height: 30
+                        text: "+/- Temperature: ?°C"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: termperature_tolerance
+                        x: 5
+                        y: 40
+                        width: 450
+                        height: 20
+                        value: 2
+                        min_value: 1
+                        max_value: 5
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          pad_all: 5
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+                    - label:
+                        id: termperature_tolerance_info
+                        x: 0
+                        y: 67
+                        text: "Controls the hysteresis of the sauna oven."
+                        text_color: 0x696969
+                        text_align: AUTO
+                        text_font: montserrat_16
+                        pad_all: 5
+              - obj:
+                  id: humidity_tolerance_holder
+                  x: 0
+                  y: 0
+                  width: 460
+                  height: 95
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  widgets:
+                    - label:
+                        id: humidity_tolerance_state
+                        x: 0
+                        y: 0
+                        height: 30
+                        text: "+/- Humidity: ?%"
+                        text_color: 0xB22222
+                        text_align: LEFT
+                        text_font: roboto_24b
+                    - slider:
+                        id: humidity_tolerance
+                        x: 5
+                        y: 40
+                        width: 450
+                        height: 20
+                        value: 3
+                        min_value: 1
+                        max_value: 5
+                        bg_color: 0xB22222
+                        bg_opa: 30%
+                        radius: 9999
+                        knob:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          pad_all: 5
+                        indicator:
+                          bg_color: 0xB22222
+                          bg_opa: 100%
+                          radius: 9999
+                    - label:
+                        id: humidity_tolerance_info
+                        x: 0
+                        y: 67
+                        text: "Controls the hysteresis of the steamer."
+                        text_color: 0x696969
+                        text_align: AUTO
+                        text_font: montserrat_16
+                        pad_all: 5
 
         - line:
             id: separator_top

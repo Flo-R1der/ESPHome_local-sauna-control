@@ -54,8 +54,8 @@ switch:
 
 select:
   - platform: lvgl
-    widget: temp_sensor_quantity_ui
-    id: temp_sensor_quantity
+    widget: sensor_quantity_ui
+    id: sensor_quantity
     name: "Temperature Sensor Quantity"
     icon: mdi:numeric
     entity_category: config
