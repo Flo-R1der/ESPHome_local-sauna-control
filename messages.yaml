@@ -1,0 +1,155 @@
+# Messages: one set per topic
+#   internal binary_sensor = detection logic
+#   text_sensor            = JSON array for HA, plain lines for LVGL
+# Message texts must not contain double quotes.
+
+sensor:
+  - platform: template
+    id: temp_active_count
+    internal: true
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      int count = 0;
+      for (auto *s : {id(sht1_temp), id(sht2_temp), id(sht3_temp), id(sht4_temp)}) {
+        if (std::isfinite(s->state)) count++;
+      }
+      return count;
+
+  - platform: template
+    id: humid_active_count
+    internal: true
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      int count = 0;
+      for (auto *s : {id(sht1_hum), id(sht2_hum), id(sht3_hum), id(sht4_hum)}) {
+        if (std::isfinite(s->state)) count++;
+      }
+      return count;
+
+
+binary_sensor:
+  - platform: template
+    id: temp_sensor_none
+    internal: true
+    trigger_on_initial_state: true
+    filters:
+      - delayed_on: 10s   # ignore the start-up phase
+    lambda: |-
+      if (!id(temp_active_count).has_state()) return {};
+      return id(temp_active_count).state == 0;
+    on_state:
+      - component.update: temperature_messages
+
+  - platform: template
+    id: temp_sensor_mismatch
+    internal: true
+    trigger_on_initial_state: true
+    filters:
+      - delayed_on: 10s   # ignore the start-up phase
+    lambda: |-
+      auto index = id(sensor_quantity).active_index();
+      if (!index.has_value() || !id(temp_active_count).has_state()) return {};
+      const int active = id(temp_active_count).state;
+      return active > 0 && active != (int) *index + 1;
+    on_state:
+      - component.update: temperature_messages
+
+  - platform: template
+    id: humid_sensor_none
+    internal: true
+    trigger_on_initial_state: true
+    filters:
+      - delayed_on: 10s   # ignore the start-up phase
+    lambda: |-
+      if (!id(humid_active_count).has_state()) return {};
+      return id(humid_active_count).state == 0;
+    on_state:
+      - component.update: humidity_messages
+
+  - platform: template
+    id: humid_sensor_mismatch
+    internal: true
+    trigger_on_initial_state: true
+    filters:
+      - delayed_on: 10s   # ignore the start-up phase
+    lambda: |-
+      auto index = id(sensor_quantity).active_index();
+      if (!index.has_value() || !id(humid_active_count).has_state()) return {};
+      const int active = id(humid_active_count).state;
+      return active > 0 && active != (int) *index + 1;
+    on_state:
+      - component.update: humidity_messages
+
+
+  # collect all internal messages and expose them to Home Assistant
+  - platform: template
+    id: problem_detection
+    name: Problem detected
+    device_class: problem
+    entity_category: diagnostic
+    trigger_on_initial_state: true
+    lambda: |-
+      return id(temp_sensor_none).state || id(temp_sensor_mismatch).state ||
+      id(humid_sensor_none).state || id(humid_sensor_mismatch).state;
+    on_state:
+      - script.execute: update_messages_ui
+      - script.execute: pulsing_message_icon
+  
+
+text_sensor:
+  - platform: template
+    id: temperature_messages
+    name: "Temperature Messages"
+    icon: mdi:thermometer-alert
+    entity_category: diagnostic
+    update_interval: never   # updated by the binary sensors above
+    lambda: |-
+      std::string list;
+      if (id(temp_sensor_none).state) list += 
+        "\"ERROR: No working temperature sensor detected. Check connections.\",";
+      if (id(temp_sensor_mismatch).state) list += 
+        "\"WARNING: Sensor count differs from settings. Check or replace sensor.\",";
+      if (!list.empty()) list.pop_back();   // remove trailing comma
+      return "[" + list + "]";
+    on_value:
+      - lvgl.label.update:
+          id: msg_temperature_sensor
+          text: !lambda |-
+            // ["A","B"] -> A\nB
+            std::string text = x.substr(2, x.size() - 4);
+            size_t pos;
+            while ((pos = text.find("\",\"")) != std::string::npos) text.replace(pos, 3, "\n");
+            return text;
+      - script.execute: update_messages_ui
+      - script.execute: pulsing_message_icon
+
+  - platform: template
+    id: humidity_messages
+    name: "Humidity Messages"
+    icon: mdi:water-percent-alert
+    entity_category: diagnostic
+    update_interval: never   # updated by the binary sensors above
+    lambda: |-
+      std::string list;
+      if (id(humid_sensor_none).state) list += 
+        "\"ERROR: No working humidity sensor detected. Check connections.\",";
+      if (id(humid_sensor_mismatch).state) list += 
+        "\"WARNING: Sensor count differs from settings. Check or replace sensor.\",";
+      if (!list.empty()) list.pop_back();   // remove trailing comma
+      return "[" + list + "]";
+    on_value:
+      - lvgl.label.update:
+          id: msg_humidity_sensor
+          text: !lambda |-
+            // ["A","B"] -> A\nB
+            std::string text = x.substr(2, x.size() - 4);
+            size_t pos;
+            while ((pos = text.find("\",\"")) != std::string::npos) text.replace(pos, 3, "\n");
+            return text;
+      - script.execute: update_messages_ui
+      - script.execute: pulsing_message_icon
+

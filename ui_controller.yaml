@@ -143,9 +143,14 @@ script:
                 id: goto_preferences_ui
                 opa: 60%
                 translate_y: 0
+            - lvgl.label.update:
+                id: goto_messages_ui
+                opa: 60%
+                translate_y: 0
             - lvgl.widget.show: controls_holder
             - lvgl.widget.hide: timer_holder
             - lvgl.widget.hide: preferences_holder
+            - lvgl.widget.hide: messages_holder
       - if:
           condition:
             lambda: return view == "timer";
@@ -162,9 +167,14 @@ script:
                 id: goto_preferences_ui
                 opa: 60%
                 translate_y: 0
+            - lvgl.label.update:
+                id: goto_messages_ui
+                opa: 60%
+                translate_y: 0
             - lvgl.widget.hide: controls_holder
             - lvgl.widget.show: timer_holder
             - lvgl.widget.hide: preferences_holder
+            - lvgl.widget.hide: messages_holder
       - if:
           condition:
             lambda: return view == "preferences";
@@ -181,13 +191,19 @@ script:
                 id: goto_preferences_ui
                 opa: 100%
                 translate_y: -10
+            - lvgl.label.update:
+                id: goto_messages_ui
+                opa: 60%
+                translate_y: 0
             - lvgl.widget.hide: controls_holder
             - lvgl.widget.hide: timer_holder
             - lvgl.widget.show: preferences_holder
+            - lvgl.widget.hide: messages_holder
       - if:
           condition:
             lambda: return view == "messages";
           then:
+            - script.stop: pulsing_message_icon
             - lvgl.label.update:
                 id: goto_controls_ui
                 opa: 60%
@@ -200,9 +216,16 @@ script:
                 id: goto_preferences_ui
                 opa: 60%
                 translate_y: 0
+            - lvgl.label.update:
+                id: goto_messages_ui
+                opa: 100%
+                translate_y: -10
+                transform_scale: 1.0
             - lvgl.widget.hide: controls_holder
             - lvgl.widget.hide: timer_holder
             - lvgl.widget.hide: preferences_holder
+            - lvgl.widget.show: messages_holder
+            - script.execute: update_messages_ui
       - if:
           condition:
             lambda: return view == "settings";
@@ -236,6 +259,52 @@ script:
               args: [ 'percent' ]
       - delay: 150ms   # blocks re-execution as result of changed entities
 
+  - id: update_messages_ui
+    mode: restart
+    then:
+      - if:   # no problem => hide icon and stop script.
+          condition:
+            - lambda: return !id(problem_detection).state;
+          then:
+            - lvgl.widget.hide: goto_messages_ui
+            - script.stop: update_messages_ui
+      - lvgl.widget.show: goto_messages_ui
+      - if:   # temperature_messages
+          condition:
+            - lambda: return id(temperature_messages).state != "[]";
+          then:
+            - lvgl.widget.show: msg_temperature_sensor_holder
+          else:
+            - lvgl.widget.hide: msg_temperature_sensor_holder
+      - if:   # humidity_messages
+          condition:
+            - lambda: return id(humidity_messages).state != "[]";
+          then:
+            - lvgl.widget.show: msg_humidity_sensor_holder
+          else:
+            - lvgl.widget.hide: msg_humidity_sensor_holder
+      - if:   # door_messages
+          condition:
+            - lambda: return false;
+          then:
+            - lvgl.widget.show: msg_door_sensor_holder
+          else:
+            - lvgl.widget.hide: msg_door_sensor_holder
+
+  - id: pulsing_message_icon
+    then:
+      - while:
+          condition:
+            binary_sensor.is_on: problem_detection
+          then:
+            - lvgl.animation.start:
+                id: pulsing_message_icon_animation
+                duration: 1.5s
+                loop: false
+            - delay: 3.5s
+    on_stop:
+      - lvgl.animation.stop: pulsing_message_icon_animation
+
 
 
 number:
@@ -253,4 +322,18 @@ number:
           id: set_display_backlight
           percent: !lambda return x;
           source: slider
+
+
+lvgl:
+  animations:
+    - id: pulsing_message_icon_animation
+      duration: 1s
+      auto_start: false
+      loop: false
+      timing: round_trip
+      widgets:
+        - id: goto_messages_ui
+          transform_scale:
+            from: 1.0
+            to: 1.2
 

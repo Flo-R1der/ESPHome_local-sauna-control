@@ -14,6 +14,7 @@ _Work in Progress_
    - Primary Lights: on/off or dimmable (PWM)
    - LED-Strip: Brightness Controll, RGB-Control
    - Fan/Ventilator: Countdown, Speed-Control, Automatic
+- Providing messages to HA + display when errors/warnings are detected
 - Targeted: Meet the [Made for ESPHome](https://esphome.io/guides/made_for_esphome/) requirements (no official badge targeted)
 
 

@@ -67,4 +67,5 @@ packages:
   sensor_entities: !include sensor_entities.yaml   # sensors: door, temperature, humidity, ...
   #controlling_entities: !include controlling_entities.yaml   # Oven, Steamer, Light, LED-Strip, Fan/Ventilator
   network: !include network.yaml   # wifi + ap definition, onboarding scripts, sensors + ui updates
+  messages: !include messages.yaml   # detects warnings + errors and provide messages to LVGL + HA
 

@@ -102,7 +102,11 @@ font:
       "\U000F1542",  # Tune Variant
       "\U000F1925",  # Timer Cog
       "\U000F1B91",  # Wrench Cog
+      "\U000F0362",  # Message Alert
       "\U000F0494",  # Cog Box
+      "\U000F0E01",  # Thermometer Alert
+      "\U000F1509",  # Water Percent Alert
+      "\U000F081B",  # Door Closed
     ]
 
 lvgl:
@@ -1494,7 +1498,22 @@ lvgl:
                               id: goto_view
                               view: preferences
                     - label:
-                        id: goto_view_ui
+                        id: goto_messages_ui
+                        x: 0
+                        y: 0
+                        text: "\U000F0362"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xB22222
+                        opa: 60%
+                        transform_pivot_x: 30
+                        transform_pivot_y: 30
+                        on_click:
+                          - script.execute:
+                              id: goto_view
+                              view: messages
+                    - label:
+                        id: goto_settings_ui
                         x: 0
                         y: 0
                         text: "\U000F0494"
@@ -1513,6 +1532,7 @@ lvgl:
             y: 60
             width: 512
             height: 540
+            hidden: true
             bg_color: 0x000000
             border_width: 5
             border_color: 0x000000
@@ -2321,6 +2341,137 @@ lvgl:
                         text_align: AUTO
                         text_font: montserrat_16
                         pad_all: 5
+
+        - obj:
+            id: messages_holder
+            x: 512
+            y: 60
+            width: 512
+            height: 540
+            hidden: true
+            bg_color: 0x000000
+            border_width: 0
+            radius: 0
+            pad_top: 10
+            pad_bottom: 10
+            pad_left: 0
+            pad_right: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              flex_align_track: CENTER
+              pad_row: 10
+            widgets:
+              - obj:
+                  id: msg_temperature_sensor_holder
+                  x: 0
+                  y: 0
+                  width: 490
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_column: 5
+                  widgets:
+                    - label:
+                        id: lv_icon_84
+                        x: 0
+                        y: 0
+                        text: "\U000F0E01"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xFFFFFF
+                    - label:
+                        id: msg_temperature_sensor
+                        x: 0
+                        y: 0
+                        width: 420
+                        text: "No Warning Messges for temperatur or temperatur sensors.\nNo Error Messages for anything temperature related as well."
+                        text_color: 0xFFFFFF
+                        text_align: LEFT
+                        text_font: montserrat_18
+              - obj:
+                  id: msg_humidity_sensor_holder
+                  x: 8
+                  y: 8
+                  width: 490
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_column: 5
+                  widgets:
+                    - label:
+                        id: lv_icon_85
+                        x: 0
+                        y: 0
+                        text: "\U000F1509"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xFFFFFF
+                    - label:
+                        id: msg_humidity_sensor
+                        x: 0
+                        y: 0
+                        width: 420
+                        text: "No Warning Messges for humidity or humidity sensors.\nNo Error Messages for anything humidity related as well."
+                        text_color: 0xFFFFFF
+                        text_align: LEFT
+                        text_font: montserrat_18
+              - obj:
+                  id: msg_door_sensor_holder
+                  x: 16
+                  y: 16
+                  width: 490
+                  height: 100
+                  bg_color: 0x000000
+                  border_width: 0
+                  border_color: 0xE0E0E0
+                  radius: 0
+                  pad_all: 0
+                  scrollbar_mode: "OFF"
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_cross: CENTER
+                    flex_align_track: CENTER
+                    pad_column: 5
+                  widgets:
+                    - label:
+                        id: lv_icon_86
+                        x: 0
+                        y: 0
+                        text: "\U000F081B"
+                        text_font: mdi_icons_60
+                        text_align: CENTER
+                        text_color: 0xFFFFFF
+                    - label:
+                        id: msg_door_sensor
+                        x: 0
+                        y: 0
+                        width: 420
+                        text: "No Warning Messges for door or door sensor.\nNo Error Messages as well."
+                        text_color: 0xFFFFFF
+                        text_align: LEFT
+                        text_font: montserrat_18
 
         - line:
             id: separator_top
