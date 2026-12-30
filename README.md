@@ -42,7 +42,7 @@ timeline
 
 ### Status
 - POC - done ✔
-- MVP - open
+- MVP - started 🛠️
 - Core - open
 - Advanced - open
 - Long-Term - open
