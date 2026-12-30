@@ -1,0 +1,166 @@
+# Door sensor (dry contact) + up to 4x SHT41 behind a TCA9548A
+
+esp_ldo:
+  - channel: 4
+    voltage: passthrough   # follows the 3.3V supply
+
+i2c:
+  - id: i2c_sensors
+    sda: GPIO33
+    scl: GPIO32
+    frequency: 50kHz   # conservative because of long sensor cables
+    scan: true
+
+tca9548a:
+  - id: sht_mux
+    i2c_id: i2c_sensors
+    address: 0x70
+    channels:
+      - bus_id: sht_ch1
+        channel: 6
+      - bus_id: sht_ch2
+        channel: 4
+      - bus_id: sht_ch3
+        channel: 3
+      - bus_id: sht_ch4
+        channel: 2
+
+
+binary_sensor:
+  - platform: gpio
+    id: door_contact
+    internal: true   # only reading the pin; evaluation + publish in next sensor
+    pin:
+      number: GPIO46
+      mode:
+        input: true
+        pullup: true
+      inverted: true   # contact closed = 0V --> sensor on / contact open = 3V3 --> sensor off
+    filters:
+      - delayed_on_off: 50ms   # debounce
+
+  - platform: template
+    id: door_sensor
+    name: "Sauna Door"
+    device_class: door
+    trigger_on_initial_state: true
+    lambda: |-
+      if (!id(door_contact).has_state()) return {};
+      auto index = id(door_behavior).active_index();   // check selected option (inverted?)
+      if (!index.has_value()) return {};
+      const bool contact_closed = id(door_contact).state;
+      // index 0: contact closed = door closed / contact open = door open
+      // index 1: contact closed = door open / contact open = door closed
+      // Home Assistant door state: ON = door open
+      return (*index == 0) ? !contact_closed : contact_closed;
+    on_state:
+      - lvgl.label.update:
+          id: door_status_bar_ui
+          text: !lambda 'return std::string(x ? "Open" : "Closed");'
+
+
+sensor:
+  # The timeout filter is essential: after a failed read, sht4x publishes
+  # nothing, so the last value would otherwise stay "valid" forever.
+  - platform: sht4x
+    i2c_id: sht_ch1
+    update_interval: 5s
+    temperature:
+      id: sht1_temp
+      name: "Sensor 1 Temperature"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+    humidity:
+      id: sht1_hum
+      name: "Sensor 1 Humidity"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+
+  - platform: sht4x
+    i2c_id: sht_ch2
+    update_interval: 5s
+    temperature:
+      id: sht2_temp
+      name: "Sensor 2 Temperature"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+    humidity:
+      id: sht2_hum
+      name: "Sensor 2 Humidity"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+
+  - platform: sht4x
+    i2c_id: sht_ch3
+    update_interval: 5s
+    temperature:
+      id: sht3_temp
+      name: "Sensor 3 Temperature"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+    humidity:
+      id: sht3_hum
+      name: "Sensor 3 Humidity"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+
+  - platform: sht4x
+    i2c_id: sht_ch4
+    update_interval: 5s
+    temperature:
+      id: sht4_temp
+      name: "Sensor 4 Temperature"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+    humidity:
+      id: sht4_hum
+      name: "Sensor 4 Humidity"
+      disabled_by_default: true
+      filters: [timeout: 20s]
+
+  # Average of all valid sensors; NAN (unknown) if none is left
+  - platform: template
+    id: sauna_temperature
+    name: "Sauna Temperature"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 5s
+    lambda: |-
+      float sum = 0;
+      int count = 0;
+      for (auto *s : {id(sht1_temp), id(sht2_temp), id(sht3_temp), id(sht4_temp)}) {
+        if (std::isfinite(s->state)) { sum += s->state; count++; }
+      }
+      if (count == 0) return NAN;
+      return sum / count;
+    on_value:
+      - lvgl.label.update:
+          id: sauna_temperature_ui
+          text:
+              format: "%.1f °C"
+              args: [ 'x' ]
+
+  - platform: template
+    id: sauna_humidity
+    name: "Sauna Humidity"
+    device_class: humidity
+    state_class: measurement
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      float sum = 0;
+      int count = 0;
+      for (auto *s : {id(sht1_hum), id(sht2_hum), id(sht3_hum), id(sht4_hum)}) {
+        if (std::isfinite(s->state)) { sum += s->state; count++; }
+      }
+      if (count == 0) return NAN;
+      return sum / count;
+    on_value:
+      - lvgl.label.update:
+          id: sauna_humidity_ui
+          text:
+              format: "%.1f %%rH"
+              args: [ 'x' ]
