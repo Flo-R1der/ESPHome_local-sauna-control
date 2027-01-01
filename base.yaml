@@ -65,7 +65,11 @@ packages:
   display: !include display_JC1060P470C_I_W_Y.yaml   # specific options depending on the display hardware
   config_entities: !include config_entities.yaml   # enables/disables certain features + influences behavior
   sensor_entities: !include sensor_entities.yaml   # sensors: door, temperature, humidity, ...
-  #controlling_entities: !include controlling_entities.yaml   # Oven, Steamer, Light, LED-Strip, Fan/Ventilator
+  oven: !include oven.yaml   # Oven: Climate Entities, controlling scripts, oven-related UI updates
+  # Steamer 
+  # Primary Lights
+  # LED-Strip 
+  # Fan/Ventilator 
   network: !include network.yaml   # wifi + ap definition, onboarding scripts, sensors + ui updates
   messages: !include messages.yaml   # detects warnings + errors and provide messages to LVGL + HA
 

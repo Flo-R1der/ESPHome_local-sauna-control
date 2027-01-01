@@ -1152,7 +1152,7 @@ lvgl:
                   id: oven_icon_holder
                   x: 8
                   y: 8
-                  width: 120
+                  width: 130
                   height: 60
                   bg_color: 0x000000
                   border_width: 5
@@ -1181,7 +1181,7 @@ lvgl:
                   id: steamer_icon_holder
                   x: 16
                   y: 16
-                  width: 120
+                  width: 130
                   height: 60
                   bg_color: 0x000000
                   border_width: 5
@@ -1210,7 +1210,7 @@ lvgl:
                   id: light_icon_holder
                   x: 24
                   y: 24
-                  width: 120
+                  width: 130
                   height: 60
                   bg_color: 0x000000
                   border_width: 5
@@ -1239,7 +1239,7 @@ lvgl:
                   id: led_icon_holder
                   x: 32
                   y: 32
-                  width: 120
+                  width: 130
                   height: 60
                   bg_color: 0x000000
                   border_width: 5
@@ -1268,7 +1268,7 @@ lvgl:
                   id: fan_icon_holder
                   x: 32
                   y: 32
-                  width: 120
+                  width: 130
                   height: 60
                   bg_color: 0x000000
                   border_width: 5
@@ -1393,7 +1393,7 @@ lvgl:
                   width: 285
                   height: 40
                   align: TOP_MID
-                  text: "target temp: ?°C"
+                  text: "Target Temp: ?°C"
                   text_color: 0xB22222
                   text_align: CENTER
                   text_font: roboto_32
@@ -2262,7 +2262,7 @@ lvgl:
                         text_align: LEFT
                         text_font: roboto_24b
                     - slider:
-                        id: termperature_tolerance
+                        id: termperature_tolerance_ui
                         x: 5
                         y: 40
                         width: 450
@@ -2313,7 +2313,7 @@ lvgl:
                         text_align: LEFT
                         text_font: roboto_24b
                     - slider:
-                        id: humidity_tolerance
+                        id: humidity_tolerance_ui
                         x: 5
                         y: 40
                         width: 450

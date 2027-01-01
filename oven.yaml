@@ -1,0 +1,249 @@
+# Outputs and controlling entities.
+#
+#   oven_control (HA + LVGL)
+#     ├─► oven_bang_bang (internal) ─► oven_demand_bang_bang ─┐
+#     └─► (later: climate.pid)      ─► oven_demand_pid ───────┴─► script: oven_controller ─► oven_output
+#          ^ climate control            ^ global variables in %    ^ collect globals ensure safety
+#
+# Only the script "oven_controller" is allowed to write to oven_output!
+
+globals:
+  - id: oven_ready          # blocks the output during the boot sequence
+    type: bool
+    initial_value: 'false'
+  - id: oven_demand_bang_bang   # the value 'climate.bang_bang' is requesting
+    type: float
+    initial_value: '0.0'   # values: 0.0 to 1.0 => 0% to 100%
+  - id: oven_demand_pid   # the value 'climate.pid' is requesting (later)
+    type: float
+    initial_value: '0.0'   # values: 0.0 to 1.0 => 0% to 100%
+
+
+output:
+  - platform: slow_pwm
+    id: oven_output
+    pin: GPIO5              # pilot signal for external SSR / contactor
+    period: 30s             # only relevant for PID; bang_bang uses 0% / 100%
+
+
+climate:
+  - platform: template      # the only visible climate entity
+    id: oven_control
+    name: "Sauna Oven"
+    icon: mdi:radiator
+    sensor: sauna_temperature
+    humidity_sensor: sauna_humidity
+    supports_action: true
+    supported_modes: ["OFF", "HEAT"]
+    restore_mode: RESTORE
+    initial_state:
+      mode: "OFF"
+      target_temperature: 80
+    visual:
+      min_temperature: 20
+      max_temperature: 120
+      temperature_step: 1
+    set_mode_action:
+      - script.execute: update_climate_entities
+    set_target_temperature_action:
+      - script.execute: update_climate_entities
+    on_state:
+      - script.execute: oven_update_ui
+
+  - platform: bang_bang
+    id: oven_bang_bang
+    name: "Oven 2-point Regulation"
+    internal: true
+    sensor: sauna_temperature
+    default_target_temperature_low: 78
+    default_target_temperature_high: 82
+    heat_action:
+      - globals.set:
+          id: oven_demand_bang_bang
+          value: '1.0'
+      - script.execute: oven_controller
+    idle_action:
+      - globals.set:
+          id: oven_demand_bang_bang
+          value: '0.0'
+      - script.execute: oven_controller
+
+  #- platform: pid   # will be set up later...
+
+
+number:
+  - platform: lvgl          # hysteresis slider on the settings page
+    widget: termperature_tolerance_ui
+    id: temperature_tolerance
+    name: "Oven Temperature Tolerance"
+    icon: mdi:thermometer-plus
+    entity_category: config
+    unit_of_measurement: "°C"
+    restore_value: true
+    on_value:
+      - lvgl.label.update:
+          id: termperature_tolerance_state
+          text:
+            format: "+/- Temperature: %.1f°C"
+            args: [ 'x' ]
+      - script.execute: update_climate_entities
+
+  - platform: lvgl          # arc on the dashboard
+    widget: oven_control_ui
+    id: oven_target_arc
+    name: "Oven Target Arc"
+    internal: true
+    on_value:
+      - if:
+          condition:        # avoids a loop with the arc update in oven_update_ui
+            lambda: return x != id(oven_control).target_temperature;
+          then:
+            - climate.control:
+                id: oven_control
+                target_temperature: !lambda return x;
+
+
+binary_sensor:
+  - platform: lvgl
+    widget: start_stop_button_ui
+    id: oven_start_stop
+    name: "Oven Start Stop Button"
+    internal: true
+    on_press:
+      - climate.control:
+          id: oven_control
+          mode: !lambda |-
+            return id(oven_control).mode == climate::CLIMATE_MODE_OFF
+                     ? climate::CLIMATE_MODE_HEAT : climate::CLIMATE_MODE_OFF;
+
+
+script:
+  # forwards the settings of oven_control => oven_bang_bang/oven_pid
+  - id: update_climate_entities
+    then:
+      - if:   # no working temperature sensor ==> oven OFF
+          condition:
+            - lambda: |-
+                return id(oven_control).mode == climate::CLIMATE_MODE_HEAT
+                      && !std::isfinite(id(sauna_temperature).state);
+          then:
+            - logger.log:
+                level: WARN
+                format: "No valid sauna temperature, switching oven OFF"
+            - climate.template.publish:
+                id: oven_control
+                mode: "OFF"
+                action: "OFF"
+      - if:   # "2-point Regulation" selected => set 'oven_bang_bang' variable
+          condition:
+            - select.is:
+                id: oven_behavior
+                options: "2-point Regulation"
+          then:
+            - climate.control:
+                id: oven_bang_bang
+                mode: !lambda return id(oven_control).mode;
+                target_temperature_low: !lambda |-
+                  const float tol = id(temperature_tolerance).has_state() ? id(temperature_tolerance).state : 2.0f;
+                  return id(oven_control).target_temperature - tol;
+                target_temperature_high: !lambda |-
+                  const float tol = id(temperature_tolerance).has_state() ? id(temperature_tolerance).state : 2.0f;
+                  return id(oven_control).target_temperature + tol;
+      # - if:   # "Slow PWM" selected => set 'oven_pid' variable (later)
+      - script.execute: oven_controller
+
+  # Collects the demand, checks readiness and interlocks, then updates the oven output and climate action.
+  - id: oven_controller
+    mode: restart
+    then:
+      - lambda: |-
+          const bool heat = id(oven_control).mode == climate::CLIMATE_MODE_HEAT;
+          float level = 0.0f;
+          auto action = climate::CLIMATE_ACTION_OFF;
+          if (heat && std::isfinite(id(sauna_temperature).state)) {
+            if (id(oven_ready) && id(oven_behavior).active_index().value_or(0) == 0)
+              level = id(oven_demand_bang_bang);
+            // later: else if index.1 => level = id(oven_demand_pid);
+            // FIXME: further interlocks (door, max. runtime) belong here
+            action = level > 0.0f ? climate::CLIMATE_ACTION_HEATING
+                                  : climate::CLIMATE_ACTION_IDLE;
+          }
+          id(oven_output).set_level(level);
+          if (id(oven_control).action != action) {
+            id(oven_control).action = action;
+            id(oven_control).publish_state();
+          }
+
+  - id: oven_update_ui
+    then:
+      - lvgl.arc.update:
+          id: oven_control_ui
+          value: !lambda return id(oven_control).target_temperature;
+      - lvgl.label.update:
+          id: target_temp_text_ui
+          text:
+            format: "Target Temp: %.0f °C"
+            args: [ 'id(oven_control).target_temperature' ]
+      - lambda: |-   # START/STOP  Button
+          const bool heat = id(oven_control).mode == climate::CLIMATE_MODE_HEAT;
+          const char* text = heat ? "STOP" : "START";
+          // the button text is an unnamed child label in the designer export
+          lv_label_set_text(lv_obj_get_child(id(start_stop_button_ui), 0), text);
+      - if:   # Oven is off
+          condition:
+            - lambda: return id(oven_control).mode == climate::CLIMATE_MODE_OFF;
+          then:
+            - lvgl.led.update:
+                id: oven_state_led_ui
+                brightness: !lambda return (int)255*0.35 ;
+            - lvgl.label.update:
+                id: oven_status_bar_ui
+                text: !lambda return std::string("Off");
+            - script.stop: oven_update_ui
+      - if:   # "2-point Regulation"
+          condition:
+            - select.is:
+                id: oven_behavior
+                options: "2-point Regulation"
+          then:
+            - lvgl.led.update:
+                id: oven_state_led_ui
+                brightness: !lambda |-
+                  return id(oven_control).action == climate::CLIMATE_ACTION_HEATING ? (int)255*0.95 : (int)255*0.35 ;
+            - lvgl.label.update:
+                id: oven_status_bar_ui
+                text: !lambda |-
+                  if (id(oven_control).mode == climate::CLIMATE_MODE_OFF) return std::string("Off");
+                  return std::string(id(oven_control).action == climate::CLIMATE_ACTION_HEATING ? "Heat" : "Idle");
+      # - if:   # "Slow PWM"
+
+
+# additional triggers for entities which are defined in other packages
+select:
+  - id: !extend oven_behavior
+    on_value:
+      - script.execute: update_climate_entities
+      - script.execute: oven_update_ui
+
+sensor:
+  - id: !extend sauna_temperature
+    on_value:
+      - if:
+          condition:
+            lambda: return !std::isfinite(x);   // no valid value
+          then:
+            - script.execute: update_climate_entities
+
+
+esphome:
+  on_boot:
+    - priority: -100        # after all components are set up
+      then:
+        - climate.template.publish:
+            id: oven_control
+            mode: "OFF"
+        - globals.set:
+            id: oven_ready
+            value: 'true'
+        - script.execute: update_climate_entities
+        - script.execute: oven_update_ui

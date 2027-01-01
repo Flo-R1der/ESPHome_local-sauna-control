@@ -139,7 +139,7 @@ sensor:
       - lvgl.label.update:
           id: sauna_temperature_ui
           text:
-              format: "%.1f °C"
+              format: "%.1f°C"
               args: [ 'x' ]
 
   - platform: template
@@ -162,5 +162,5 @@ sensor:
       - lvgl.label.update:
           id: sauna_humidity_ui
           text:
-              format: "%.1f %%rH"
+              format: "%.1f%% rH"
               args: [ 'x' ]
