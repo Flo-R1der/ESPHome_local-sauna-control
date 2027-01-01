@@ -73,3 +73,4 @@ packages:
   network: !include network.yaml   # wifi + ap definition, onboarding scripts, sensors + ui updates
   messages: !include messages.yaml   # detects warnings + errors and provide messages to LVGL + HA
 
+  simulation: !include simulation.yaml   # only for test+development / DISCONNECT THE OVEN when in use!

@@ -1,0 +1,65 @@
+# TEMPORARY test package: simulates SHT41 sensor 1
+# !! Disconnect the contactor / SSR from GPIO5 while this is included !!
+
+
+number:
+  - platform: template
+    id: sim_temperature
+    name: "SIM Temperature"
+    unit_of_measurement: "°C"
+    min_value: 15
+    max_value: 130
+    step: 0.5
+    initial_value: 20
+    optimistic: true
+    restore_value: true
+  - platform: template
+    id: sim_humidity
+    name: "SIM Humidity"
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+
+switch:
+  - platform: template             # on  = value of `sht1_temp` and `sht1_humid` will be overridden
+    id: sim_sensor                 #       using the values from the input numbers above
+    name: "SIM Sensor active"      # off = sensor failure after 20s
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template             # on  = temperature values wil be set automatically (+1/-0.5°C)
+    id: sim_auto                   #       depending on the oven state and action. 
+    name: "SIM Thermal model"      #       ==> Simulates a temperature curve (update: every 2 sec.)
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+interval:
+  - interval: 2s
+    then:
+      - if:
+          condition:
+            switch.is_on: sim_auto
+          then:
+            - number.set:
+                id: sim_temperature
+                value: !lambda |-
+                  const bool heating = id(oven_control).action == climate::CLIMATE_ACTION_HEATING;
+                  const float next = id(sim_temperature).state + (heating ? 1.0f : -0.5f);
+                  return clamp(next, 20.0f, 130.0f);
+      #- delay: 200ms   # wait for the number to be available for the lambda call below
+      - if:
+          condition:
+            switch.is_on: sim_sensor
+          then:
+            - sensor.template.publish:
+                id: sht1_temp
+                state: !lambda return id(sim_temperature).state;
+            - sensor.template.publish:
+                id: sht1_hum
+                state: !lambda return id(sim_humidity).state;
+            - component.update: sauna_temperature
+            - component.update: sauna_humidity
+
