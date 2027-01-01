@@ -232,32 +232,19 @@ script:
           then:
             - lvgl.page.show: settings
 
-  - id: set_display_backlight
-    mode: single
+  - id: update_display_backlight_ui
+    mode: restart
     parameters:
       percent: int
-      source: string
     then:
-      - if:
-          condition:
-            lambda: return source == "slider";
-          then:
-            - light.turn_on:
-                id: display_backlight
-                brightness: !lambda return percent/100.0;
-      - if:
-          condition:
-            lambda: return source == "light";
-          then:
-            - number.set:
-                id: display_brightness
-                value: !lambda return percent;
+      - number.set:
+          id: display_brightness
+          value: !lambda return percent;
       - lvgl.label.update:
           id: display_brightness_state
           text:
               format: "Display Brightness: %i%%"
               args: [ 'percent' ]
-      - delay: 150ms   # blocks re-execution as result of changed entities
 
   - id: update_messages_ui
     mode: restart
@@ -306,6 +293,15 @@ script:
       - lvgl.animation.stop: pulsing_message_icon_animation
 
 
+light:
+  - id: !extend display_backlight
+    on_state:
+      - script.execute:
+          id: update_display_backlight_ui
+          percent: !lambda |-
+            int x = id(display_backlight).current_values.get_brightness() * 100.0;
+            return x;
+
 
 number:
   - id: display_brightness
@@ -318,10 +314,22 @@ number:
     disabled_by_default: false
     unit_of_measurement: "%"
     on_value:
-      - script.execute:
-          id: set_display_backlight
-          percent: !lambda return x;
-          source: slider
+      - if:
+          condition:   # only react if triggered by user input
+            lambda: |-
+              const auto &v = id(display_backlight).remote_values;
+              const int current_brightness = v.is_on() ? (int) roundf(v.get_brightness() * 100) : 0;
+              return x != current_brightness;
+          then:
+            - if:
+                condition:
+                  lambda: return x > 0;
+                then:
+                  - light.turn_on:
+                      id: display_backlight
+                      brightness: !lambda return x / 100.0f;
+                else:
+                  - light.turn_off: display_backlight
 
 
 lvgl:

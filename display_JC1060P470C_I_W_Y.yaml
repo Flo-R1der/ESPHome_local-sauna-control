@@ -3,7 +3,7 @@ output:
   - platform: ledc
     pin: GPIO23
     id: display_backlight_pwm
-    frequency: 100Hz
+    frequency: 1000Hz
     min_power: 0.03
     zero_means_zero: true
 
@@ -14,15 +14,7 @@ light:
     id: display_backlight
     restore_mode: RESTORE_DEFAULT_ON
     disabled_by_default: true
-    default_transition_length: 0.5s
-    on_state:
-      - delay: 0.7s   # wait for transition to complete, before reading the value
-      - script.execute:
-          id: set_display_backlight
-          percent: !lambda |-
-            int x = id(display_backlight).current_values.get_brightness() * 100.0;
-            return x;
-          source: light
+    default_transition_length: 0s
 
 psram:
   speed: 200MHz
@@ -40,7 +32,7 @@ i2c:
 display:
   - platform: mipi_dsi
     id: my_display
-    model: CUSTOM   # see https://github.com/cheops/JC1060P470C_I_W for referene
+    model: CUSTOM   # see https://github.com/cheops/JC1060P470C_I_W for reference
     color_order: RGB
     reset_pin:
       number: GPIO0
