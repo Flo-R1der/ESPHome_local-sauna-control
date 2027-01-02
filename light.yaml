@@ -1,0 +1,179 @@
+# Primary lights
+#
+#   primary_light (HA + LVGL)
+#     └─► light_template_output ─► light_demand_level ─► script: light_controller ─► lights_output
+#          ^ light entity           ^ global variable in %   ^ behavior selector + interlocks
+#
+# Only the script "light_controller" is allowed to write to lights_output!
+
+globals:
+  - id: lights_ready          # ignores the widgets' initial values during boot
+    type: bool
+    initial_value: 'false'
+  - id: light_demand_level    # the value 'light.primary_light' is requesting
+    type: float
+    initial_value: '0.0'      # values: 0.0 to 1.0 => 0% to 100%
+
+
+output:
+  # Test and Prototyping Stage, LED with 100R on 3V3
+  # - platform: ledc
+  #   id: lights_output
+  #   pin: GPIO1
+  #   frequency: 1000Hz
+  
+  # Productive Stage with 220/230V expansion 
+  - platform: ac_dimmer        # TRIAC phase control via MOC3023
+    id: lights_output
+    gate_pin: GPIO1
+    zero_cross_pin:            # H11AA1; add "allow_other_uses: true" once the fan shares this pin
+      number: GPIO3
+      mode: INPUT_PULLUP
+      #allow_other_uses: true   # also in use for the fan output
+
+  - platform: template         # receives the light's output_level, does not touch any hardware
+    id: light_template_output
+    type: float
+    write_action:
+      - if: 
+          condition:
+            - lambda: return state != id(light_demand_level);
+          then:
+            - globals.set:
+                id: light_demand_level
+                value: !lambda return state;
+            - script.execute: light_controller
+
+
+light:
+  - platform: monochromatic         # the only visible light entity
+    id: primary_light
+    name: "Sauna Light"
+    output: light_template_output
+    gamma_correct: 1.0              # ac_dimmer already compensates for RMS power
+    default_transition_length: 0s
+    restore_mode: RESTORE_AND_OFF   # off after boot, keeps the last brightness
+    on_turn_on:
+      - if:                         # feature disabled ==> light must stay off
+          condition:
+            - switch.is_off: lights_enabled
+          then:
+            - light.turn_off: primary_light
+    on_state:
+      - script.execute: update_primary_light_ui
+
+
+switch:
+  - id: !extend lights_enabled
+    on_turn_off:
+      - light.turn_off: primary_light
+
+  - platform: lvgl            # "On/Off" widget
+    widget: lights_switch_ui
+    id: lights_switch
+    name: "Lights Switch UI"
+    internal: true
+    on_turn_on:
+      - if:
+          condition:
+            lambda: return id(lights_ready);
+          then:
+            - light.turn_on:
+                id: primary_light
+                brightness: 100%
+    on_turn_off:
+      - light.turn_off: primary_light
+
+number:
+  - platform: lvgl            # "Percentage" widget
+    widget: lights_percentage_ui
+    id: lights_percentage
+    name: "Lights Percentage UI"
+    internal: true
+    on_value:
+      - if:
+          condition:          # only react to user input, not to script: update_primary_light_ui
+            lambda: |-
+              const auto &v = id(primary_light).remote_values;
+              const int level = v.is_on() ? (int) roundf(v.get_brightness() * 100) : 0;
+              return id(lights_ready) && (int) x != level;
+          then:
+            - if:
+                condition:
+                  lambda: return x > 0;
+                then:
+                  - light.turn_on:
+                      id: primary_light
+                      brightness: !lambda return x / 100.0f;
+                else:
+                  - light.turn_off: primary_light
+
+
+script:
+  # Applies behavior and interlocks, then updates the output
+  - id: light_controller
+    mode: restart
+    then:
+      - lambda: |-
+          float level = id(light_demand_level);
+          if (!id(lights_enabled).state) {
+            level = 0.0f;
+          } else if (id(lights_behavior).active_index().value_or(0) == 0) {   // "On/Off" selected
+            level = level > 0.0f ? 1.0f : 0.0f;
+          }
+          id(lights_output).set_level(level);
+
+  - id: update_primary_light_ui
+    mode: restart
+    then:
+      - if:
+          condition:
+            select.is:
+              id: lights_behavior
+              options: "On/Off"
+          then:
+            - lvgl.widget.update:
+                id: lights_switch_ui
+                state:
+                  checked: !lambda return id(primary_light).remote_values.is_on();
+      - if:
+          condition:
+            select.is:
+              id: lights_behavior
+              options: "Percentage"
+          then:
+            - lvgl.slider.update:
+                id: lights_percentage_ui
+                value: !lambda |-
+                  const auto &v = id(primary_light).remote_values;
+                  return v.is_on() ? (int) roundf(v.get_brightness() * 100) : 0;
+      - lvgl.label.update:
+          id: lights_state_text2_ui
+          text: !lambda |-
+            const auto &v = id(primary_light).remote_values;
+            const int percent = v.is_on() ? (int) roundf(v.get_brightness() * 100) : 0;
+            return str_sprintf("Lights: %d%%", percent);
+      - lvgl.label.update:
+          id: light_status_bar_ui
+          text: !lambda |-
+            const auto &v = id(primary_light).remote_values;
+            if (!v.is_on()) return std::string("Off");
+            if (id(lights_behavior).active_index().value_or(0) == 0) return std::string("On");
+            return str_sprintf("%d%%", (int) roundf(v.get_brightness() * 100));
+
+
+# additional triggers for entities which are defined in other packages
+select:
+  - id: !extend lights_behavior
+    on_value:
+      - script.execute: light_controller
+      - script.execute: update_primary_light_ui
+
+esphome:
+  on_boot:
+    - priority: -100          # after all components are set up
+      then:
+        - globals.set:
+            id: lights_ready
+            value: 'true'
+        - script.execute: update_primary_light_ui

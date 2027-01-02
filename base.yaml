@@ -67,7 +67,7 @@ packages:
   sensor_entities: !include sensor_entities.yaml   # sensors: door, temperature, humidity, ...
   oven: !include oven.yaml   # Oven: Climate Entities, controlling scripts, oven-related UI updates
   # Steamer 
-  # Primary Lights
+  light: !include light.yaml   # Primary Lights: Light entity, controlling scrips, light-related UI updates
   # LED-Strip 
   # Fan/Ventilator 
   network: !include network.yaml   # wifi + ap definition, onboarding scripts, sensors + ui updates
