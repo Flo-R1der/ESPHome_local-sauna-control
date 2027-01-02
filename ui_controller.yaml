@@ -299,7 +299,7 @@ light:
       - script.execute:
           id: update_display_backlight_ui
           percent: !lambda |-
-            int x = id(display_backlight).current_values.get_brightness() * 100.0;
+            int x = id(display_backlight).remote_values.get_brightness() * 100.0;
             return x;
 
 
@@ -318,8 +318,8 @@ number:
           condition:   # only react if triggered by user input
             lambda: |-
               const auto &v = id(display_backlight).remote_values;
-              const int current_brightness = v.is_on() ? (int) roundf(v.get_brightness() * 100) : 0;
-              return x != current_brightness;
+              const int level = v.is_on() ? (int) roundf(v.get_brightness() * 100) : 0;
+              return x != level;
           then:
             - if:
                 condition:
